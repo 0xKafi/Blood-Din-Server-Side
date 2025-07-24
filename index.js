@@ -13,6 +13,14 @@ app.get('/', (req, res)=>{
     res.send('hello world')
 })
 
+const admin = require('firebase-admin');
+const serviceAccount = require('./admin-key.json'); 
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+});
+
+
 const uri =  `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.b2jcn5g.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 const client = new MongoClient(uri, {
   serverApi: {
@@ -21,6 +29,25 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   }
 });
+
+const verifyToken = async(req, res, next)=>{
+  const authHeader = req.headers.authorization;
+
+  if(!authHeader || !authHeader.startsWith('Bearer ')){
+    return res.status(401).json({message: 'Unauthorized: No token provided'});
+  }
+  const idToken = authHeader.split(' ')[1];
+
+  try{
+    const decodedToken = await admin.auth().verifyIdToken(idToken)
+    req.firebaseUser = decodedToken;
+    next()
+  }
+  catch(error){
+    res.status(403).json({ message: 'Invalid or expired token' });
+  }
+}
+
 
 async function run() {
   try {
@@ -35,6 +62,12 @@ async function run() {
         const result = await userCollection.insertOne(data);
 
         res.send(result)
+    })
+
+    app.get('/get-user-role', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const result = await userCollection.findOne(query)
+      res.send({mgs: 'ok', role: result.role})
     })
 
 
