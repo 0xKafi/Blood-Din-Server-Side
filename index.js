@@ -70,6 +70,32 @@ async function run() {
       res.send({mgs: 'ok', role: result.role})
     })
 
+    app.get('/users', async(req, res)=>{
+      const query = { role: { $ne: 'admin' }};
+      const result = await userCollection.find(query).toArray()
+      res.send(result)
+    })
+    
+    app.patch('/change-role/:id',async (req, res)=>{
+      const id = req.params.id
+      const query = { _id: new ObjectId(id) }
+      const update = {
+        $set: req.body
+      };
+      const result = await userCollection.updateOne(query, update)
+      res.send(result)
+    })
+
+      app.patch('/change-status/:id',async (req, res)=>{
+      const id = req.params.id
+      const query = { _id: new ObjectId(id) }
+      const update = {
+        $set: req.body
+      };
+      const result = await userCollection.updateOne(query, update)
+      res.send(result)
+    })
+
 
   } finally {
     // await client.close();
