@@ -96,6 +96,21 @@ async function run() {
       res.send(result)
     })
 
+    app.get('/user', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const result = await userCollection.findOne(query)
+
+      res.send(result)
+    })
+
+    app.patch('/user', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const update = {
+        $set : req.body
+      }
+      const result = await userCollection.updateOne(query, update)
+      res.send(result)
+    })
 
   } finally {
     // await client.close();
