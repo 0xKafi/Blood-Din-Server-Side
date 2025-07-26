@@ -56,6 +56,7 @@ async function run() {
     console.log("✅ You successfully connected to MongoDB!");
 
     const userCollection = client.db('bloodDinDB').collection('users')
+    const requestCollection = client.db('bloodDinDB').collection('donationRequest')
 
     app.post('/users', async(req, res)=>{
         const data = req.body;
@@ -109,6 +110,13 @@ async function run() {
         $set : req.body
       }
       const result = await userCollection.updateOne(query, update)
+      res.send(result)
+    })
+
+    app.post('/create-donation', async(req, res)=>{
+      const data = req.body
+      const result = await requestCollection.insertOne(data);
+
       res.send(result)
     })
 
