@@ -120,6 +120,34 @@ async function run() {
       res.send(result)
     })
 
+    app.get('/donor-donation-request', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const result = await requestCollection.find(query).toArray()
+
+      res.send(result)
+    })
+
+    app.delete('/delete-request/:id', async(req, res)=>{
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)}
+      const result = await requestCollection.deleteOne(query)
+
+      res.send(result)
+    })
+
+    app.patch('/update-request/:id', async(req, res)=>{
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const data = req.body
+      const update = {
+        $set : data
+      }
+      const result = await requestCollection.updateOne(query, update);
+
+      res.send(result)
+    })
+
+
   } finally {
     // await client.close();
   }
