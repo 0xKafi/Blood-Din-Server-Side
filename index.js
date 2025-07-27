@@ -71,8 +71,8 @@ async function run() {
       res.send({mgs: 'ok', role: result.role})
     })
 
-    app.get('/users', async(req, res)=>{
-      const query = { role: { $ne: 'admin' }};
+    app.get('/users', verifyToken, async(req, res)=>{
+      const query = { email : { $ne: req.firebaseUser.email }};
       const result = await userCollection.find(query).toArray()
       res.send(result)
     })
@@ -154,6 +154,15 @@ async function run() {
       res.send(result)
     } )
 
+    app.get('/all-donation-request', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+
+      const admin = await userCollection.findOne(query)
+      if(admin.role === 'admin'){
+        const result = await requestCollection.find().toArray()
+        res.send(result)
+      }
+    })
 
   } finally {
     // await client.close();
