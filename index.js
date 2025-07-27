@@ -57,6 +57,7 @@ async function run() {
 
     const userCollection = client.db('bloodDinDB').collection('users')
     const requestCollection = client.db('bloodDinDB').collection('donationRequest')
+    const blogCollection = client.db('bloodDinDB').collection('blog')
 
     app.post('/users', async(req, res)=>{
         const data = req.body;
@@ -160,6 +161,36 @@ async function run() {
       const admin = await userCollection.findOne(query)
       if(admin.role === 'admin'){
         const result = await requestCollection.find().toArray()
+        res.send(result)
+      }
+    })
+
+    app.post('/add-blog', async(req, res)=>{
+      const data = req.body;
+      const result = await blogCollection.insertOne(data);
+      res.send(result);
+    })
+
+    app.get('/get-blog', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+
+      const admin = await userCollection.findOne(query)
+      if(admin.role === 'admin'){
+        const result = await blogCollection.find().toArray()
+        res.send(result)
+      }
+    })
+
+    app.patch('/update-status/:id', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const admin = await userCollection.findOne(query)
+      if(admin.role === 'admin'){
+        const query = {_id : new ObjectId(req.params.id)};
+
+        const update = {
+          $set : req.body
+        }
+        const result = await blogCollection.updateOne(query, update)
         res.send(result)
       }
     })
