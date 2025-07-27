@@ -159,7 +159,7 @@ async function run() {
       const query = {email: req.firebaseUser.email}
 
       const admin = await userCollection.findOne(query)
-      if(admin.role === 'admin'){
+      if(admin.role === 'admin' || admin.role === 'volunteer'){
         const result = await requestCollection.find().toArray()
         res.send(result)
       }
@@ -175,7 +175,7 @@ async function run() {
       const query = {email: req.firebaseUser.email}
 
       const admin = await userCollection.findOne(query)
-      if(admin.role === 'admin'){
+      if(admin.role === 'admin' || admin.role === 'volunteer'){
         const result = await blogCollection.find().toArray()
         res.send(result)
       }
@@ -195,6 +195,16 @@ async function run() {
       }
     })
 
+    app.delete('/delete-blog/:id', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const admin = await userCollection.findOne(query)
+
+      if(admin.role === 'admin'){
+        const query = {_id : new ObjectId(req.params.id)};
+        const result = await blogCollection.deleteOne(query)
+        res.send(result)
+      }
+    })
   } finally {
     // await client.close();
   }
