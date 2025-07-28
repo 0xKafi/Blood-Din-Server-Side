@@ -2,12 +2,14 @@ require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId} = require('mongodb');
 const express = require('express')
 const cors = require('cors')
+const Stripe = require("stripe");
 
 const app = express()
 const port = process.env.PORT || 3000
 
 app.use(cors())
 app.use(express.json())
+const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
 app.get('/', (req, res)=>{
     res.send('hello world')
@@ -48,6 +50,20 @@ const verifyToken = async(req, res, next)=>{
   }
 }
 
+app.post("/create-payment-intent", async (req, res) => {
+  const { amount } = req.body;
+
+  try {
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount, // in cents
+      currency: "usd",
+    });
+
+    res.send({ clientSecret: paymentIntent.client_secret });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 async function run() {
   try {
@@ -58,6 +74,7 @@ async function run() {
     const userCollection = client.db('bloodDinDB').collection('users')
     const requestCollection = client.db('bloodDinDB').collection('donationRequest')
     const blogCollection = client.db('bloodDinDB').collection('blog')
+    const donationCollection = client.db('bloodDinDB').collection('fundDonation')
 
     app.post('/users', async(req, res)=>{
         const data = req.body;
@@ -271,6 +288,11 @@ async function run() {
       app.get('/search-donation-request', async(req, res)=>{
         const query = {status: 'pending'}
         const result = await requestCollection.find(query).toArray()
+        res.send(result)
+      })
+
+      app.post('/save-donation-history', async(req, res)=>{
+        const result = await donationCollection.insertOne(req.body);
         res.send(result)
       })
   } finally {
