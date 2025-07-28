@@ -205,6 +205,19 @@ async function run() {
         res.send(result)
       }
     })
+
+    app.get('/get-blogs', async(req, res)=>{
+      const query = {status: 'published'}
+      const result = await blogCollection.find(query).toArray()
+      res.send(result)
+    })
+
+    app.get('/blog/:id' , async(req, res)=>{
+      const query = {_id : new ObjectId(req.params.id)};
+      const result = await blogCollection.findOne(query);
+      res.send(result)
+    })
+
   } finally {
     // await client.close();
   }
