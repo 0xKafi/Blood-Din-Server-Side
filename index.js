@@ -218,6 +218,33 @@ async function run() {
       res.send(result)
     })
 
+    app.get('/blood-donation-requests', async(req, res)=>{
+        const query = {status: 'pending'}
+
+        const result = await requestCollection.find(query).toArray()
+        res.send(result)
+      })
+
+      app.get('/blood-donation-request/:id', async(req, res)=>{
+        const query = {_id : new ObjectId(req.params.id)}
+        const result = await requestCollection.findOne(query)
+        res.send(result)
+      })
+
+      app.patch('/add-donor-info/:id', verifyToken, async(req, res)=>{
+        const query = {_id : new ObjectId(req.params.id)}
+        const data = req.body;
+        
+        if(data.donor_email === req.firebaseUser.email){
+          const update = {
+            $set: data
+          }
+          const result = await requestCollection.updateOne(query, update)
+
+          res.send(result)
+        }
+
+      })
   } finally {
     // await client.close();
   }
