@@ -128,6 +128,13 @@ async function run() {
       res.send(result)
     })
 
+      app.get('/recent-donation-request', verifyToken, async(req, res)=>{
+      const query = {email: req.firebaseUser.email}
+      const result = await requestCollection.find(query).sort({date : 1}).limit(3).toArray()
+
+      res.send(result)
+    })
+
     app.delete('/delete-request/:id', async(req, res)=>{
       const id = req.params.id;
       const query = {_id: new ObjectId(id)}
@@ -162,6 +169,9 @@ async function run() {
       if(admin.role === 'admin' || admin.role === 'volunteer'){
         const result = await requestCollection.find().toArray()
         res.send(result)
+      }
+      else{
+        res.send([])
       }
     })
 
@@ -244,6 +254,24 @@ async function run() {
           res.send(result)
         }
 
+      })
+      app.patch('/status-update/:id', verifyToken, async(req, res)=>{
+        console.log('coming')
+        const query = {_id : new ObjectId(req.params.id)}
+        const data = req.body;
+
+        const update = {
+            $set: data
+          }
+          const result = await requestCollection.updateOne(query, update)
+          res.send(result)
+      })
+
+
+      app.get('/search-donation-request', async(req, res)=>{
+        const query = {status: 'pending'}
+        const result = await requestCollection.find(query).toArray()
+        res.send(result)
       })
   } finally {
     // await client.close();
