@@ -304,11 +304,11 @@ async function run() {
       })
 
       app.get('/total-fund', async(req, res)=>{
-        const result = await donationCollection.find(amount).toArray();
+        const result = await donationCollection.find().toArray();
 
         res.send(result)
       })
-      
+
   } finally {
     // await client.close();
   }
