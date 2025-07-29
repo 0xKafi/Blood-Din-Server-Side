@@ -295,6 +295,20 @@ async function run() {
         const result = await donationCollection.insertOne(req.body);
         res.send(result)
       })
+
+      app.get('/get-transaction-data', verifyToken, async(req, res)=>{
+        const query ={email: req.firebaseUser.email}
+        const result = await donationCollection.find(query).toArray();
+
+        res.send(result)
+      })
+
+      app.get('/total-fund', async(req, res)=>{
+        const result = await donationCollection.find(amount).toArray();
+
+        res.send(result)
+      })
+      
   } finally {
     // await client.close();
   }
